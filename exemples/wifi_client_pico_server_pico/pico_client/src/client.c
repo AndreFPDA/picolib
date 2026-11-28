@@ -28,6 +28,8 @@ static char serial_line[SERIAL_LINE_SIZE];
 static size_t serial_line_length;
 static bool serial_line_overflow;
 
+static void request_reconnect(void);
+
 static void set_led(led_command_t command, const char *source) {
     if (command == LED_COMMAND_ON) {
         led_on = true;
@@ -70,6 +72,8 @@ static void handle_serial_line(void) {
     serial_line[serial_line_length] = '\0';
     if (strcmp(serial_line, "??") == 0) {
         printf("I'm CLIENT\n");
+    } else if (strcmp(serial_line, "rc") == 0) {
+        request_reconnect();
     } else {
         led_command_t command = led_command_parse(serial_line);
         if (command == LED_COMMAND_INVALID) {
@@ -246,6 +250,16 @@ static void close_peer_connections(void) {
         tcp_abort(pcb);
     }
     connecting = false;
+}
+
+static void request_reconnect(void) {
+    printf("Manual reconnection requested\n");
+    wifi_connected = false;
+    close_peer_connections();
+    pending_state = true;
+    cyw43_arch_disable_sta_mode();
+    cyw43_arch_enable_sta_mode();
+    start_wifi_connection();
 }
 
 static void update_wifi_connection(void) {
