@@ -1,28 +1,28 @@
-# USB serial e Bluetooth LE UART
+# USB serial and Bluetooth LE UART
 
-Exemplo para **Raspberry Pi Pico W** e **Pico 2 W**. Ele recebe comandos
-pelo USB serial ou Bluetooth Low Energy (BLE), controla o LED integrado e
-envia o resultado às duas interfaces. O LED começa apagado. Não é necessário
-Wi-Fi.
+Example for **Raspberry Pi Pico W** and **Pico 2 W**. It receives commands
+over USB serial or Bluetooth Low Energy (BLE), controls the onboard LED, and
+sends the result to both interfaces. The LED starts off. Wi-Fi is not required.
 
-O Bluetooth usa o serviço **Nordic UART Service (NUS)** sobre GATT, não o
-Bluetooth clássico SPP/RFCOMM. Portanto, **não aparece automaticamente como
-porta COM/tty serial Bluetooth**. Um monitor serial convencional só acessa
-BLE se o outro projeto implementar um cliente GATT ou usar uma ponte externa
-compatível com NUS. BLE permite usar PCs e celulares, inclusive iOS.
+Bluetooth uses **Nordic UART Service (NUS)** over GATT, not classic Bluetooth
+SPP/RFCOMM. Therefore, **it does not automatically appear as a Bluetooth
+serial COM/tty port**. A conventional serial monitor can only access BLE if
+the other project implements a GATT client or uses an external NUS-compatible
+bridge. BLE supports PCs and mobile phones, including iOS devices.
 
-## Compilação e gravação
+## Building and flashing
 
-É necessário o Pico SDK 2.0 ou posterior, com os submódulos BTstack, CYW43 e
-TinyUSB inicializados, CMake, Python 3 e o compilador ARM do Pico. Por exemplo:
+Pico SDK 2.0 or later is required, with the BTstack, CYW43, and TinyUSB
+submodules initialized, as well as CMake, Python 3, and the Pico ARM compiler.
+For example:
 
 ```bash
 cd ~/pico/pico-sdk
 git submodule update --init --recursive
 export PICO_SDK_PATH=~/pico/pico-sdk
-cd /home/andre_araujo/projetos/picolib/exemples/bluetooth_uart/src
+cd exemples/bluetooth_uart/src
 
-# Pico 2 W (padrão)
+# Pico 2 W (default)
 cmake -S . -B build_pico2w -DPICO_BOARD=pico2_w
 cmake --build build_pico2w -j4
 
@@ -31,66 +31,67 @@ cmake -S . -B build_picow -DPICO_BOARD=pico_w
 cmake --build build_picow -j4
 ```
 
-Conecte a placa ao USB mantendo BOOTSEL pressionado e copie o arquivo
-`build_pico2w/bluetooth_uart.uf2` ou `build_picow/bluetooth_uart.uf2` para a
-unidade USB exibida. Use diretórios de compilação separados para cada placa.
+Connect the board to USB while holding BOOTSEL and copy
+`build_pico2w/bluetooth_uart.uf2` or `build_picow/bluetooth_uart.uf2` to the
+USB drive that appears. Use separate build directories for each board.
 
-## Teste
+## Testing
 
-1. Abra a porta USB CDC do Pico em um monitor serial (115200 baud) e configure
-   o envio de fim de linha como **LF**, **CR** ou **CRLF**.
-2. No celular, use um aplicativo de terminal **BLE/Nordic UART**; no PC, use
-   um cliente que suporte BLE GATT e NUS. Procure `Pico BLE UART` dentro do
-   aplicativo e conecte. Pode ser necessário conceder permissões de Bluetooth
-   e localização ao aplicativo. Ative notificações na característica TX se o
-   aplicativo não fizer isso automaticamente.
-3. Envie `ON` e `OFF`, sempre com fim de linha, por qualquer uma das
-   interfaces. `ON` acende e `OFF` apaga o LED. Cada comando válido produz,
-   respectivamente, `LED ON` ou `LED OFF` no USB e uma notificação BLE quando
-   há cliente inscrito.
-4. Experimente enviar pelo USB e observar o celular, e depois enviar pelo BLE
-   e observar o USB. Ao desconectar o BLE, a placa volta a anunciar.
+1. Open the Pico's USB CDC port in a serial monitor (115200 baud) and configure
+   the line ending to send as **LF**, **CR**, or **CRLF**.
+2. On a mobile phone, use a **BLE/Nordic UART** terminal app; on a PC, use a
+   client that supports BLE GATT and NUS. Search for `Pico BLE UART` in the
+   app and connect. You may need to grant the app Bluetooth and location
+   permissions. Enable notifications on the TX characteristic if the app
+   does not do so automatically.
+3. Send `ON` and `OFF`, always with a line ending, through either interface.
+   `ON` turns the LED on and `OFF` turns it off. Each valid command produces
+   `LED ON` or `LED OFF`, respectively, on USB and a BLE notification when a
+   client is subscribed.
+4. Try sending through USB and observing the mobile phone, then sending through
+   BLE and observing USB. When BLE disconnects, the board resumes advertising.
 
-O dispositivo aceita um cliente BLE por vez. Não há autenticação, pareamento
-obrigatório ou criptografia configurada; qualquer cliente próximo pode enviar
-comandos. Use o exemplo apenas em ambiente confiável.
+The device accepts one BLE client at a time. No authentication, mandatory
+pairing, or encryption is configured; any nearby client can send commands.
+Use this example only in a trusted environment.
 
-## Contrato para integrar ao outro monitor
+## Integration contract for the other monitor
 
-| Item | Valor |
+| Item | Value |
 |---|---|
-| Nome anunciado | `Pico BLE UART` |
-| Serviço NUS | `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` |
-| RX do Pico (cliente escreve) | `6E400002-B5A3-F393-E0A9-E50E24DCCA9E`, Write ou Write Without Response |
-| TX do Pico (cliente recebe) | `6E400003-B5A3-F393-E0A9-E50E24DCCA9E`, Notify |
+| Advertised name | `Pico BLE UART` |
+| NUS service | `6E400001-B5A3-F393-E0A9-E50E24DCCA9E` |
+| Pico RX (client writes) | `6E400002-B5A3-F393-E0A9-E50E24DCCA9E`, Write or Write Without Response |
+| Pico TX (client receives) | `6E400003-B5A3-F393-E0A9-E50E24DCCA9E`, Notify |
 
-No outro projeto, faça a descoberta BLE, conecte ao dispositivo, descubra o
-serviço e **inscreva-se nas notificações TX antes de enviar comandos**.
-Escreva os bytes ASCII `ON\n` ou `OFF\n` na característica RX. Exiba os
-bytes recebidos nas notificações TX no monitor; se trabalhar com linhas,
-acumule os bytes até `\n`, pois pacotes BLE não devem ser tratados como
-delimitadores de mensagem. O envio pode também ser dividido entre escritas.
-Após uma desconexão, reconecte e refaça a inscrição.
+In the other project, perform BLE discovery, connect to the device, discover
+the service, and **subscribe to TX notifications before sending commands**.
+Write the ASCII bytes `ON\n` or `OFF\n` to the RX characteristic. Display the
+bytes received in TX notifications in the monitor; if working with lines,
+accumulate bytes until `\n`, because BLE packets must not be treated as
+message delimiters. Sending may also be split across writes. After a
+disconnection, reconnect and subscribe again.
 
-O protocolo é sensível a maiúsculas: apenas `ON` e `OFF` são válidos, sem
-espaços. CR e LF terminam uma linha; linhas vazias são ignoradas, inclusive o
-segundo caractere de CRLF. Cada interface mantém sua própria linha parcial.
-Comandos inválidos são descartados e informados no USB, sem alterar o LED.
-As respostas são ASCII `LED ON\n` e `LED OFF\n` no BLE; no USB, o SDK pode
-converter LF para CRLF. Mensagens de diagnóstico também aparecem no USB.
+The protocol is case-sensitive: only `ON` and `OFF` are valid, without spaces.
+CR and LF terminate a line; empty lines are ignored, including the second
+character of CRLF. Each interface maintains its own partial line. Invalid
+commands are discarded and reported over USB without changing the LED.
+Responses are ASCII `LED ON\n` and `LED OFF\n` over BLE; on USB, the SDK may
+convert LF to CRLF. Diagnostic messages also appear on USB.
 
-As notificações BLE não são armazenadas enquanto não há inscrição e não são
-confirmações de entrega pelo aplicativo. Há uma fila de 32 respostas para o
-cliente inscrito: se ela encher, o comando ainda altera o LED e gera a resposta
-USB, mas a resposta BLE é descartada e um erro é informado no USB. Respostas
-pendentes são descartadas ao desativar notificações ou desconectar. Não há
-sincronização automática do estado após reconectar; envie um comando para
-definir e confirmar o estado desejado.
+BLE notifications are not buffered while no client is subscribed and do not
+confirm delivery to the application. There is a queue of 32 responses for the
+subscribed client: if it fills up, the command still changes the LED and
+generates the USB response, but the BLE response is discarded and an error is
+reported over USB. Pending responses are discarded when notifications are
+disabled or the client disconnects. The state is not automatically
+synchronized after reconnection; send a command to set and confirm the desired
+state.
 
-## Teste do parser no computador
+## Testing the parser on a computer
 
 ```bash
-cd /home/andre_araujo/projetos/picolib/exemples/bluetooth_uart
+cd exemples/bluetooth_uart
 cc -std=c11 -Wall -Wextra -Werror src/command.c tests/command_test.c -o /tmp/pico-command-test
 /tmp/pico-command-test
 ```
