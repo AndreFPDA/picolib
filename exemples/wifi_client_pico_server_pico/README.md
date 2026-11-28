@@ -69,6 +69,7 @@ instead, use `-DPICO_BOARD=pico2_w` and a distinct directory such as
    **115200 baud**. Enter `ON`, `OFF`, or `TOGGLE`, followed by Enter.
    `LED ON`, `LED OFF`, and `LED TOGGLE` are also accepted.
    Enter `??` to identify the connected board as `CLIENT` or `SERVER`.
+   On the client, enter `rc` to restart its Wi-Fi and TCP connection attempts.
 4. The command changes the LED on the USB-connected Pico and is forwarded to
    the other Pico. Each board can therefore be connected to the PC to control
    both LEDs.
