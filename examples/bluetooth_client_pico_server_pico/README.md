@@ -19,15 +19,15 @@ do repositório:
 export PICO_SDK_PATH="$HOME/pico/pico-sdk"
 
 # Para Pico 2 W: servidor e cliente
-cmake -S exemples/bluetooth_client_pico_server_pico/pico_server/src \
-  -B exemples/bluetooth_client_pico_server_pico/pico_server/src/build_pico2w \
+cmake -S examples/bluetooth_client_pico_server_pico/pico_server/src \
+  -B examples/bluetooth_client_pico_server_pico/pico_server/src/build_pico2w \
   -DPICO_BOARD=pico2_w
-cmake --build exemples/bluetooth_client_pico_server_pico/pico_server/src/build_pico2w -j4
+cmake --build examples/bluetooth_client_pico_server_pico/pico_server/src/build_pico2w -j4
 
-cmake -S exemples/bluetooth_client_pico_server_pico/pico_client/src \
-  -B exemples/bluetooth_client_pico_server_pico/pico_client/src/build_pico2w \
+cmake -S examples/bluetooth_client_pico_server_pico/pico_client/src \
+  -B examples/bluetooth_client_pico_server_pico/pico_client/src/build_pico2w \
   -DPICO_BOARD=pico2_w
-cmake --build exemples/bluetooth_client_pico_server_pico/pico_client/src/build_pico2w -j4
+cmake --build examples/bluetooth_client_pico_server_pico/pico_client/src/build_pico2w -j4
 ```
 
 Para Pico W, execute os mesmos comandos substituindo `pico2_w` por `pico_w`
@@ -92,7 +92,7 @@ O teste abaixo verifica os comandos USB e o gerenciamento do último estado
 pendente no computador, sem precisar de placa:
 
 ```bash
-cd exemples/bluetooth_client_pico_server_pico
+cd examples/bluetooth_client_pico_server_pico
 cc -std=c11 -Wall -Wextra -Werror -Itests/stubs -I. \
   led_app.c tests/led_app_test.c -o /tmp/pico-ble-led-test
 /tmp/pico-ble-led-test

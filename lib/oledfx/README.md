@@ -30,13 +30,13 @@ Repo provides an example of how a library can be used.
 
 ```
 git clone https://github.com/AndreFPDA/picolib.git
-cd /picolib/exemples/my_tutorial_exemple/src
+cd picolib/examples/display_oledi2c/src
 mkdir build
 cd build
 ```
 
 ```
-export PICO_SDK_PATH=../../../pico-sdk
+export PICO_SDK_PATH=~/pico/pico-sdk
 ```
 
 ```

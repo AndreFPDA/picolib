@@ -31,7 +31,7 @@ From the project root:
 
 ```bash
 export PICO_SDK_PATH=~/pico/pico-sdk
-cd exemples/wifi_direct_html_led/src
+cd examples/wifi_softap_tcp_html_led/src
 ```
 
 For Pico W:

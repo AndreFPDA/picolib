@@ -35,7 +35,7 @@ export PICO_SDK_PATH="$HOME/pico/pico-sdk"
 Build the server:
 
 ```bash
-cd exemples/wifi_direct_mqtt_pico_pico/pico_server/src
+cd examples/wifi_client_pico_server_pico/pico_server/src
 cmake -S . -B build_peer_picow -DPICO_BOARD=pico_w
 cmake --build build_peer_picow -j4
 ```
@@ -43,7 +43,7 @@ cmake --build build_peer_picow -j4
 Build the client in a separate terminal, starting from the repository root:
 
 ```bash
-cd exemples/wifi_direct_mqtt_pico_pico/pico_client/src
+cd examples/wifi_client_pico_server_pico/pico_client/src
 cmake -S . -B build_peer_picow -DPICO_BOARD=pico_w
 cmake --build build_peer_picow -j4
 ```

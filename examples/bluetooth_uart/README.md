@@ -20,7 +20,7 @@ For example:
 cd ~/pico/pico-sdk
 git submodule update --init --recursive
 export PICO_SDK_PATH=~/pico/pico-sdk
-cd exemples/bluetooth_uart/src
+cd examples/bluetooth_uart/src
 
 # Pico 2 W (default)
 cmake -S . -B build_pico2w -DPICO_BOARD=pico2_w
@@ -91,7 +91,7 @@ state.
 ## Testing the parser on a computer
 
 ```bash
-cd exemples/bluetooth_uart
+cd examples/bluetooth_uart
 cc -std=c11 -Wall -Wextra -Werror src/command.c tests/command_test.c -o /tmp/pico-command-test
 /tmp/pico-command-test
 ```

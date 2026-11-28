@@ -1,4 +1,22 @@
-# Environment Preparation for RaspBerry Pico
+# Environment Preparation for Raspberry Pi Pico
+
+## Examples
+
+Each link opens the example directory, where GitHub displays its README and
+files.
+
+- [DL1416_HELLO](./examples/DL1416_HELLO/)
+- [blink_simple](./examples/blink_simple/)
+- [blink_simple_pwm](./examples/blink_simple_pwm/)
+- [bluetooth_client_pico_server_pico](./examples/bluetooth_client_pico_server_pico/)
+- [bluetooth_uart](./examples/bluetooth_uart/)
+- [display_oledi2c](./examples/display_oledi2c/)
+- [sd_card_txt](./examples/sd_card_txt/)
+- [wifi_check_uart](./examples/wifi_check_uart/)
+- [wifi_client_pico_server_pico](./examples/wifi_client_pico_server_pico/)
+- [wifi_html_led](./examples/wifi_html_led/)
+- [wifi_ap_tcp_html_led](./examples/wifi_ap_tcp_html_led/)
+- [wifi_ap_tcp_uart](./examples/wifi_ap_tcp_uart/)
 
 ## 1. Prepare the environment
 
@@ -51,18 +69,16 @@ cd ~/pico;
 git clone https://github.com/AndreFPDA/picolib.git
 ```
 
-- Within this project's directory, the `build` directory must be created;
+- For example, create a build directory for `blink_simple`:
 
 ```
-cd picolib/exemples/my_project/src/
-mkdir build; && cd build;
+cd ~/pico/picolib/examples/blink_simple/src/
+mkdir -p build && cd build
 ```
 
-- The following environment variable must be executed in the terminal inside the `~picolib/exemples/my_project/src/` directory:
+- Set the following environment variable in each terminal used to build:
 
-[!NOTE] ATTENTION: The environment variable export and CMAKE must be executed only once the terminal is opened.
-
-Do it in build and point where is the pico-sdk directory located:
+Point it to the location of the Pico SDK:
 ```
 export PICO_SDK_PATH=~/pico/pico-sdk
 ```
@@ -89,21 +105,25 @@ make clean
 
 ### 3.2 Load code:
 
-- You must start the Rasp Pico in boot mode, to do this, simply connect or reset the Rasp Pico by pressing the boot button on the board.
+- Start the Raspberry Pi Pico in boot mode by holding BOOTSEL while connecting or resetting the board.
 
-- The Rasp Pico will be recognized as an external media by Linux.
+- Linux will recognize the board as a removable drive.
 
-- Then just copy the file `main.uf2`, which is located in `~/pico/picolib/build`, into the pico:
+- Copy the `blink_simple.uf2` file to the board:
 
 ```
-cp ~/pico/picolib/build/main.uf2 /media/<username>/RPI-RP2
+cp ~/pico/picolib/examples/blink_simple/src/build/blink_simple.uf2 /media/$USER/RPI-RP2/
 ```
+
+For other examples, consult their READMEs for board options and UF2 names.
+After moving or renaming an example, use a fresh build directory because CMake
+build directories retain their original source paths.
 
 ### 3.3 Serial monitor:
 
-- Putty - Recommended:
+- PuTTY - Recommended:
 
-Putty is a monitor used to test various types of communication. It can be used as a serial monitor.
+PuTTY can be used as a serial monitor and to test other types of communication.
 
 It is available for Linux and Windows.
 

@@ -9,9 +9,9 @@ include(pico_sdk_import.cmake)
 
 # Set distinct executable and UF2 names for each board.
 if (PICO_BOARD STREQUAL "pico_w")
-    set(TARGET_NAME "picow_wifi_exemple")
+    set(TARGET_NAME "picow_wifi_check_uart")
 else()
-    set(TARGET_NAME "pico2w_wifi_exemple")
+    set(TARGET_NAME "pico2w_wifi_check_uart")
 endif()
 
 project(${TARGET_NAME} C CXX ASM)
