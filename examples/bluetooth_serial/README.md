@@ -1,4 +1,4 @@
-# USB serial and Bluetooth LE UART
+# USB serial and Bluetooth LE serial
 
 Example for **Raspberry Pi Pico W** and **Pico 2 W**. It receives commands
 over USB serial or Bluetooth Low Energy (BLE), controls the onboard LED, and
@@ -20,20 +20,22 @@ For example:
 cd ~/pico/pico-sdk
 git submodule update --init --recursive
 export PICO_SDK_PATH=~/pico/pico-sdk
-cd examples/bluetooth_uart/src
+cd ~/pico/picolib/examples/bluetooth_serial/src
 
 # Pico 2 W (default)
-cmake -S . -B build_pico2w -DPICO_BOARD=pico2_w
-cmake --build build_pico2w -j4
+cmake -S . -B build_serial_pico2w -DPICO_BOARD=pico2_w
+cmake --build build_serial_pico2w -j4
 
 # Pico W
-cmake -S . -B build_picow -DPICO_BOARD=pico_w
-cmake --build build_picow -j4
+cmake -S . -B build_serial_picow -DPICO_BOARD=pico_w
+cmake --build build_serial_picow -j4
 ```
 
 Connect the board to USB while holding BOOTSEL and copy
-`build_pico2w/bluetooth_uart.uf2` or `build_picow/bluetooth_uart.uf2` to the
-USB drive that appears. Use separate build directories for each board.
+`build_serial_pico2w/bluetooth_serial.uf2` or
+`build_serial_picow/bluetooth_serial.uf2` to the USB drive that appears.
+Use fresh, separate build directories for each board; old build directories
+may retain the previous project path and firmware name.
 
 ## Testing
 
@@ -91,7 +93,7 @@ state.
 ## Testing the parser on a computer
 
 ```bash
-cd examples/bluetooth_uart
+cd examples/bluetooth_serial
 cc -std=c11 -Wall -Wextra -Werror src/command.c tests/command_test.c -o /tmp/pico-command-test
 /tmp/pico-command-test
 ```

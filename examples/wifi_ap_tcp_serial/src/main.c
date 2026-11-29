@@ -164,6 +164,8 @@ static bool start_server(void) {
 
 int main(void) {
     stdio_init_all();
+    sleep_ms(2000);
+    printf("Starting Wi-Fi UART firmware\n");
     if (cyw43_arch_init()) {
         printf("ERROR: CYW43 initialization failed\n");
         return 1;
@@ -176,6 +178,7 @@ int main(void) {
     }
 
     cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, false);
+    printf("Starting Wi-Fi access point: %s\n", AP_SSID);
     cyw43_arch_enable_ap_mode(AP_SSID, AP_PASSWORD, CYW43_AUTH_WPA2_AES_PSK);
     struct netif *ap = &cyw43_state.netif[CYW43_ITF_AP];
     ip4_addr_t address, netmask, gateway;
@@ -194,7 +197,7 @@ int main(void) {
         cyw43_arch_deinit();
         return 1;
     }
-    printf("Wi-Fi access point: %s\nTCP server: 192.168.4.1:%d\n", AP_SSID, TCP_PORT);
+    printf("DHCP server started\nTCP server: 192.168.4.1:%d\n", TCP_PORT);
 
     while (true) {
         cyw43_arch_poll();

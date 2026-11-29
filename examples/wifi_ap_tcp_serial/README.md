@@ -1,4 +1,4 @@
-# USB serial and Wi-Fi UART
+# USB serial and Wi-Fi TCP
 
 The Raspberry Pi Pico W or Pico 2 W creates a 2.4 GHz Wi-Fi access point.
 Connect a monitor to it over TCP to control the onboard LED using the same
@@ -9,7 +9,7 @@ required, and the network does not provide internet access.
 ## Configuration and security
 
 Set `AP_SSID` and `AP_PASSWORD` in `src/wifi_ap_config.h` before building.
-The defaults are `Pico-UART` and `picouart123`. Change the public example
+The defaults are `Pico-WiFi-Serial` and `picowserial123`. Change the public example
 password before use. The SSID must contain 1 to 32 bytes and the WPA2
 password 8 to 63 characters.
 
@@ -25,20 +25,22 @@ this example.
 
 ```bash
 export PICO_SDK_PATH=~/pico/pico-sdk
-cd examples/wifi_softap_tcp_uart/src
+cd examples/wifi_ap_tcp_serial/src
 
-cmake -S . -B build_wifi_pico2w -DPICO_BOARD=pico2_w
-cmake --build build_wifi_pico2w -j4
+cmake -S . -B build_serial_pico2w -DPICO_BOARD=pico2_w
+cmake --build build_serial_pico2w -j4
 
-cmake -S . -B build_wifi_picow -DPICO_BOARD=pico_w
-cmake --build build_wifi_picow -j4
+cmake -S . -B build_serial_picow -DPICO_BOARD=pico_w
+cmake --build build_serial_picow -j4
 ```
 
 Connect the board to USB while holding BOOTSEL and copy the corresponding
-`build_wifi_pico2w/wifi_direct_uart.uf2` or
-`build_wifi_picow/wifi_direct_uart.uf2` to the USB drive. Use fresh build
+`build_serial_pico2w/wifi_ap_tcp_serial.uf2` or
+`build_serial_picow/wifi_ap_tcp_serial.uf2` to the USB drive. Use fresh build
 directories; the old `build_pico2w` and `build_picow` directories may refer
-to the Bluetooth example.
+to the Bluetooth example. In particular, do not flash `bluetooth_uart.uf2`:
+it advertises a Bluetooth device and does not create a Wi-Fi network. CMake
+build directories retain their original source paths after a directory rename.
 
 ## Monitor integration contract
 
@@ -74,6 +76,20 @@ partial commands are discarded on disconnect. TCP delivery is not an
 application-level acknowledgement: after reconnecting, send a command to
 set and confirm the desired state.
 
+## If the network does not appear
+
+1. Build for the board you are using and flash the `wifi_ap_tcp_serial.uf2`
+   file from the newly configured build directory above.
+2. Look for the 2.4 GHz network `Pico-WiFi-Serial`, or the SSID configured in
+   `src/wifi_ap_config.h`. Rebuild and flash again after changing it.
+3. Open the USB CDC serial port at 115200 baud and restart the board. The
+   firmware prints `Starting Wi-Fi UART firmware`,
+   `Starting Wi-Fi access point: Pico-WiFi-Serial`, `DHCP server started`, and
+   `TCP server: 192.168.4.1:4242`. These messages do not confirm that the
+   network is being broadcast. Record any errors printed instead. Startup
+   waits two seconds for the serial monitor; if messages are missed, connect
+   the monitor and reset the board.
+
 ## Testing
 
 Open the USB CDC port at 115200 baud. Connect to the Wi-Fi network, then use
@@ -84,7 +100,7 @@ Disconnect and reconnect the TCP client to test recovery.
 The command parser can also be tested on a computer:
 
 ```bash
-cd examples/wifi_softap_tcp_uart
+cd examples/wifi_ap_tcp_serial
 cc -std=c11 -Wall -Wextra -Werror src/command.c tests/command_test.c -o /tmp/pico-wifi-command-test
 /tmp/pico-wifi-command-test
 
