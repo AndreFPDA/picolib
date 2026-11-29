@@ -8,15 +8,10 @@ files.
 - [DL1416_HELLO](./examples/DL1416_HELLO/)
 - [blink_simple](./examples/blink_simple/)
 - [blink_simple_pwm](./examples/blink_simple_pwm/)
-- [bluetooth_client_pico_server_pico](./examples/bluetooth_client_pico_server_pico/)
-- [bluetooth_serial](./examples/bluetooth_serial/)
 - [display_oledi2c](./examples/display_oledi2c/)
 - [sd_card_txt](./examples/sd_card_txt/)
 - [wifi_check_uart](./examples/wifi_check_uart/)
-- [wifi_client_pico_server_pico](./examples/wifi_client_pico_server_pico/)
 - [wifi_html_led](./examples/wifi_html_led/)
-- [wifi_ap_tcp_html_led](./examples/wifi_ap_tcp_html_led/)
-- [wifi_ap_tcp_serial](./examples/wifi_ap_tcp_serial/)
 
 ## 1. Prepare the environment
 
