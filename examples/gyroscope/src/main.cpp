@@ -24,6 +24,28 @@ int main() {
         printf("Falha ao ler MPU em 0x%02X\n", Gy91::MpuAddress);
     }
 
+    const bool magnetometer_initialized = gyroscope.initializeMagnetometer();
+    if (magnetometer_initialized) {
+        printf("AK8963 magnetometer initialized (ID 0x48)\n");
+    } else {
+        uint8_t auxiliary_magnetometer_id = 0;
+        const auto probe_result =
+            gyroscope.probeMagnetometerViaMpuMaster(auxiliary_magnetometer_id);
+        if (probe_result == Gy91::MagnetometerProbeResult::DeviceResponded) {
+            if (auxiliary_magnetometer_id == 0x48) {
+                printf("AK8963 encontrado pelo mestre I2C auxiliar do MPU; "
+                       "o bypass direto nao funcionou\n");
+            } else {
+                printf("Dispositivo no barramento auxiliar respondeu com ID 0x%02X\n",
+                       auxiliary_magnetometer_id);
+            }
+        } else if (probe_result == Gy91::MagnetometerProbeResult::NoResponse) {
+            printf("Nenhum dispositivo respondeu pelo mestre I2C auxiliar do MPU\n");
+        } else {
+            printf("Falha ao executar o teste pelo mestre I2C auxiliar do MPU\n");
+        }
+    }
+
     uint8_t bmp_id = 0;
     if (gyroscope.readBmp280Id(bmp_id)) {
         printf("BMP280 Chip ID: 0x%02X\n", bmp_id);
@@ -36,6 +58,7 @@ int main() {
 
     bool mpu_read_error_reported = false;
     bool bmp_read_error_reported = false;
+    bool magnetometer_read_error_reported = false;
 
     while (true) {
         Gy91::ImuRawData imu;
@@ -47,6 +70,18 @@ int main() {
         } else if (!mpu_read_error_reported) {
             printf("Falha ao ler dados do MPU\n");
             mpu_read_error_reported = true;
+        }
+
+        if (magnetometer_initialized) {
+            Gy91::MagnetometerRawData magnetometer;
+            if (gyroscope.readMagnetometerRaw(magnetometer)) {
+                magnetometer_read_error_reported = false;
+                printf("MAG[raw]: %d, %d, %d\n",
+                       magnetometer.x, magnetometer.y, magnetometer.z);
+            } else if (!magnetometer_read_error_reported) {
+                printf("Falha ao ler dados do magnetometro AK8963\n");
+                magnetometer_read_error_reported = true;
+            }
         }
 
         Gy91::Bmp280RawData bmp;
