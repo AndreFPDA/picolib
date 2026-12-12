@@ -9,6 +9,7 @@ files.
 - [blink_simple](./examples/blink_simple/)
 - [blink_simple_pwm](./examples/blink_simple_pwm/)
 - [display_oledi2c](./examples/display_oledi2c/)
+- [gyroscope](./examples/gyroscope/)
 - [sd_card_txt](./examples/sd_card_txt/)
 - [wifi_check_uart](./examples/wifi_check_uart/)
 - [wifi_html_led](./examples/wifi_html_led/)
