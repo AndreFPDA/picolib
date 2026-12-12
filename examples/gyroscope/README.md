@@ -8,8 +8,8 @@ C++ example for reading the **GY-91 (10-DOF)** sensor module over the **I2C** bu
 - Sensor identification checks (`WHO_AM_I` / `Chip ID`) on the bus:
   - **MPU-9250 (`0x71`) / MPU-9255 (`0x73`)** at address `0x68`.
   - **BMP280 (`0x58`)** at address `0x76`.
-- Enables *I2C Bypass* mode (`INT_PIN_CFG = 0x02`) to expose the auxiliary **AK8963 (`0x0C`)** magnetometer directly on the main bus.
-- Continuous output of raw accelerometer, gyroscope, pressure, and temperature readings over serial (USB/UART).
+- Enables *I2C Bypass* mode (`INT_PIN_CFG = 0x02`) to expose the auxiliary **AK8963 (`0x0C`)** magnetometer directly on the main bus, initializes it, and reads its raw X/Y/Z values.
+- Continuous output of raw accelerometer, gyroscope, magnetometer, pressure, and temperature readings over serial (USB/UART).
 
 ## Wiring (Pinout)
 
@@ -33,7 +33,9 @@ Gy91 gyroscope(i2c0, 4, 5); // i2c1 and other GPIO pins can also be used
 gyroscope.initialize();
 ```
 
-`initialize()` configures the bus and initializes the MPU. Use `readMpuId()`, `readBmp280Id()`, `readImuRaw()`, and `readBmp280Raw()` to access sensor data. After detecting the BMP280, call `initializeBmp280()` to configure it.
+`initialize()` configures the bus and initializes the MPU. Use `readMpuId()`, `readBmp280Id()`, `readImuRaw()`, and `readBmp280Raw()` to access sensor data. Call `initializeMagnetometer()` to configure the AK8963 before using `readMagnetometerRaw()`. After detecting the BMP280, call `initializeBmp280()` to configure it. The magnetometer output is raw XYZ data, not a calibrated compass heading in degrees.
+
+If the magnetometer cannot be initialized through I2C bypass, the example also probes its ID through the MPU's auxiliary I2C master. A successful response with ID `0x48` indicates that the AK8963 is present but unavailable through direct bypass.
 
 ## Prerequisites
 - **Raspberry Pi Pico SDK** (version `2.0.0` or later).
@@ -65,11 +67,13 @@ For other variants, use `pico_w` or `pico2_w` for `PICO_BOARD`. CMake builds `gy
 MPU WHO_AM_I: 0x71
 BMP280 Chip ID: 0x58
 ACC[raw]: -412, 128, 16240 | GYR[raw]: 14, -22, 5
+MAG[raw]: 120, -45, 870
 BMP280[raw]: P=389412, T=519840
 ```
 
 ## Common troubleshooting
-- **`WHO_AM_I` returns `0x73` or `0x70`:** Many commercial GY-91 modules use the **MPU-9255** (`0x73`) or variants without an internal magnetometer (`0x70` / MPU-6500) instead of the original MPU-9250 (`0x71`). The accelerometer and gyroscope reading code works with both.
+- **`WHO_AM_I` returns `0x70`:** The board may use an **MPU-6500** instead of the advertised **MPU-9250**. The MPU-6500 has an accelerometer and gyroscope but does not include the AK8963 magnetometer, so compass readings are not available.
+- **`WHO_AM_I` returns `0x73`:** The board may use an **MPU-9255** instead of the original MPU-9250 (`0x71`). The accelerometer and gyroscope reading code works with both.
 - **The BMP280 is not detected at `0x76`:** Some batches have the `SDO` pin pulled high, changing the I2C address to `0x77`. In this case, adjust `Gy91::Bmp280Address` in `lib/gy_91/gy_91.hpp`.
 
 If you rename or move this directory, do not reuse the old build directories: the CMake cache stores the previous absolute path. Configure a new build directory, such as `build-rp2040-new` or `build-rp2350-new`.
